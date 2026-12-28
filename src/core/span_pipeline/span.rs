@@ -6,11 +6,6 @@ use super::palette::StyleId;
 /// produces the span, into the input by the time it reaches merge.
 /// Invariant: `start < end`, offsets are valid UTF-8 boundaries.
 ///
-/// `priority` is the index of the finder that produced the span; lower numbers
-/// win conflicts in merge. It is `0` on a span freshly built by a `Collector`
-/// and stamped with the real value when the pipeline drains the collector (see
-/// [`Collector::drain_into`]).
-///
 /// `padded` asks render to surround the span text with a space on each side (a
 /// "badge"), but only if merge preserves the span intact.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -18,24 +13,22 @@ pub(crate) struct Span {
     pub start: usize,
     pub end: usize,
     pub style: StyleId,
-    pub priority: u16,
     pub padded: bool,
 }
 
 #[cfg(test)]
 impl Span {
-    pub fn new(start: usize, end: usize, style: StyleId, priority: u16) -> Self {
+    pub fn new(start: usize, end: usize, style: StyleId) -> Self {
         Self {
             start,
             end,
             style,
-            priority,
             padded: false,
         }
     }
 }
 
-/// Collects spans from a single finder, coalescing adjacent same-style spans.
+/// Collects spans in finder order, coalescing adjacent same-style spans.
 #[derive(Debug)]
 pub(crate) struct Collector {
     spans: Vec<Span>,
@@ -80,7 +73,6 @@ impl Collector {
             start,
             end,
             style,
-            priority: 0,
             padded,
         });
     }
@@ -94,13 +86,8 @@ impl Collector {
         self.spans.clear();
     }
 
-    /// Append this collector's spans to `spans`, stamping each with `priority`
-    /// (the producing finder's index). Leaves the collector empty for reuse.
-    pub fn drain_into(&mut self, spans: &mut Vec<Span>, priority: u16) {
-        for span in &mut self.spans {
-            span.priority = priority;
-        }
-        spans.append(&mut self.spans);
+    pub fn spans(&self) -> &[Span] {
+        &self.spans
     }
 }
 

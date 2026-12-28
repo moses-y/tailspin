@@ -14,35 +14,17 @@ use precolored::Precolored;
 use render::render;
 use span::{Collector, Finder, Span};
 
-/// Per-call scratch buffers reused across `apply` invocations on the same
-/// thread. Pooling avoids the per-line allocations for the spans list and the
-/// collector internals. Each span carries its own priority and padding flag,
-/// so there are no parallel side-lists to keep in sync.
-struct Scratch {
-    collector: Collector,
-    all_spans: Vec<Span>,
-}
-
-impl Scratch {
-    const fn new() -> Self {
-        Self {
-            collector: Collector::new(),
-            all_spans: Vec::new(),
-        }
-    }
-}
-
 thread_local! {
-    static SCRATCH: RefCell<Scratch> = const { RefCell::new(Scratch::new()) };
+    static COLLECTOR: RefCell<Collector> = const { RefCell::new(Collector::new()) };
 }
 
 /// Span-based highlighter pipeline.
 ///
 /// All finders run on the visible text of the input and produce spans, which
 /// are kept out of any region the input has already colored.
-/// A merge step resolves overlaps by priority, and a single render pass
-/// produces the ANSI-colored output. Spans carry interned style ids; the
-/// palette maps them back to precomputed ANSI prefixes at render time.
+/// A merge step resolves overlaps in favor of the earlier finder, and a single
+/// render pass produces the ANSI-colored output. Spans carry interned style
+/// ids; the palette maps them back to precomputed ANSI prefixes at render time.
 #[derive(Debug, Clone)]
 pub(crate) struct Pipeline {
     finders: Vec<Box<dyn Finder>>,
@@ -59,32 +41,24 @@ impl Pipeline {
         let precolored = Precolored::parse(input);
         let text = precolored.as_ref().map_or(input, Precolored::visible);
 
-        SCRATCH.with_borrow_mut(|s| {
-            // Reset all scratch state up front. The collector is normally left
-            // empty by `drain_into` at the end of each finder's iteration, but
-            // a panic mid-call could leave it dirty for the next invocation.
-            s.all_spans.clear();
-            s.collector.reset();
+        COLLECTOR.with_borrow_mut(|collector| {
+            collector.reset();
 
-            for (priority, finder) in self.finders.iter().enumerate() {
-                // Priority is the finder's index; it lives in a `u16` slot in
-                // merge's byte-map, so confine the one narrowing cast here.
-                debug_assert!(
-                    u16::try_from(priority).is_ok(),
-                    "finder count exceeds u16 priority range"
-                );
-                #[allow(clippy::cast_possible_truncation)]
-                let priority = priority as u16;
-
-                finder.find_spans(text, &mut s.collector);
-                s.collector.drain_into(&mut s.all_spans, priority);
+            for finder in &self.finders {
+                finder.find_spans(text, collector);
             }
 
-            if let Some(precolored) = &precolored {
-                s.all_spans = s.all_spans.iter().flat_map(|&span| precolored.to_input(span)).collect();
-            }
+            let resolved = if let Some(precolored) = &precolored {
+                let spans: Vec<Span> = collector
+                    .spans()
+                    .iter()
+                    .flat_map(|&span| precolored.to_input(span))
+                    .collect();
+                merge_spans(input.len(), &spans)
+            } else {
+                merge_spans(input.len(), collector.spans())
+            };
 
-            let resolved = merge_spans(input.len(), &s.all_spans);
             render(input, &resolved, &self.palette)
         })
     }

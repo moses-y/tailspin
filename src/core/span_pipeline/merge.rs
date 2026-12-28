@@ -5,7 +5,7 @@ use super::span::Span;
 ///
 /// `padded` is `true` when this fragment is the entirety of an original
 /// padded match (a "badge" that survived merge intact). Fragments produced
-/// by a higher-priority finder splitting a padded match are emitted with
+/// by an earlier finder splitting a padded match are emitted with
 /// `padded = false` — they keep their style but lose the surrounding spaces.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct ResolvedSpan {
@@ -17,11 +17,11 @@ pub(crate) struct ResolvedSpan {
 
 /// Merge overlapping spans into non-overlapping `ResolvedSpan`s.
 ///
-/// Each span carries its own `priority` (lower numbers win conflicts, so
-/// earlier finders take precedence) and `padded` flag. Any resolved fragment
-/// whose range and style exactly match a padded span gets `padded = true`;
-/// fragments that don't match exactly get `padded = false` — this is how a
-/// fragmented or overridden badge loses its surrounding spaces.
+/// Spans arrive in finder order, and the first one to cover a byte wins it.
+/// Any resolved fragment whose range and style exactly match a padded span
+/// gets `padded = true`; fragments that don't match exactly get
+/// `padded = false` — this is how a fragmented or overridden badge loses its
+/// surrounding spaces.
 ///
 /// Returns spans sorted by position with no gaps or overlaps.
 pub(crate) fn merge_spans(input_len: usize, spans: &[Span]) -> Vec<ResolvedSpan> {
@@ -29,20 +29,13 @@ pub(crate) fn merge_spans(input_len: usize, spans: &[Span]) -> Vec<ResolvedSpan>
         return Vec::new();
     }
 
-    // Phase 1: Fill a style-per-byte array, lower priority wins. The slot is
-    // two u16s to keep the byte-map dense — this is the hottest per-byte loop
-    // in the pipeline. Not pooled across calls: benchmarked, no measurable win.
-    let mut style_map: Vec<Option<(StyleId, u16)>> = vec![None; input_len];
+    // Phase 1: Fill a style-per-byte array. Not pooled across calls:
+    // benchmarked, no measurable win.
+    let mut style_map: Vec<Option<StyleId>> = vec![None; input_len];
 
     for span in spans {
         for slot in &mut style_map[span.start..span.end] {
-            match slot {
-                None => *slot = Some((span.style, span.priority)),
-                Some((_, existing_pri)) if span.priority < *existing_pri => {
-                    *slot = Some((span.style, span.priority));
-                }
-                _ => {}
-            }
+            slot.get_or_insert(span.style);
         }
     }
 
@@ -61,9 +54,9 @@ pub(crate) fn merge_spans(input_len: usize, spans: &[Span]) -> Vec<ResolvedSpan>
     let mut result = Vec::new();
     let mut i = 0;
     while i < input_len {
-        if let Some((style, _)) = style_map[i] {
+        if let Some(style) = style_map[i] {
             let start = i;
-            while i < input_len && style_map[i].is_some_and(|(s, _)| s == style) {
+            while i < input_len && style_map[i] == Some(style) {
                 i += 1;
             }
             let padded = badges.binary_search(&(start, i, style)).is_ok();
@@ -97,12 +90,11 @@ mod tests {
         StyleId::new(2)
     }
 
-    fn padded_span(start: usize, end: usize, style: StyleId, priority: u16) -> Span {
+    fn padded_span(start: usize, end: usize, style: StyleId) -> Span {
         Span {
             start,
             end,
             style,
-            priority,
             padded: true,
         }
     }
@@ -133,30 +125,28 @@ mod tests {
 
     #[test]
     fn single_span() {
-        let spans = [Span::new(2, 5, red(), 0)];
+        let spans = [Span::new(2, 5, red())];
         let result = merge_spans(10, &spans);
         assert_eq!(result, vec![resolved(2, 5, red())]);
     }
 
     #[test]
     fn non_overlapping_spans() {
-        let spans = [Span::new(0, 3, red(), 0), Span::new(5, 8, blue(), 1)];
+        let spans = [Span::new(0, 3, red()), Span::new(5, 8, blue())];
         let result = merge_spans(10, &spans);
         assert_eq!(result, vec![resolved(0, 3, red()), resolved(5, 8, blue())]);
     }
 
     #[test]
-    fn overlapping_higher_priority_wins() {
-        // Red (priority 0) overlaps with blue (priority 1) at bytes 3-5
-        let spans = [Span::new(0, 6, red(), 0), Span::new(3, 8, blue(), 1)];
+    fn overlapping_first_span_wins() {
+        let spans = [Span::new(0, 6, red()), Span::new(3, 8, blue())];
         let result = merge_spans(10, &spans);
         assert_eq!(result, vec![resolved(0, 6, red()), resolved(6, 8, blue())]);
     }
 
     #[test]
-    fn lower_priority_fills_gaps() {
-        // Number (priority 0) at "42", quote (priority 1) wraps entire region
-        let spans = [Span::new(5, 7, red(), 0), Span::new(0, 10, yellow(), 1)];
+    fn later_span_fills_gaps() {
+        let spans = [Span::new(5, 7, red()), Span::new(0, 10, yellow())];
         let result = merge_spans(10, &spans);
         assert_eq!(
             result,
@@ -170,7 +160,7 @@ mod tests {
 
     #[test]
     fn adjacent_different_styles() {
-        let spans = [Span::new(0, 3, red(), 0), Span::new(3, 6, blue(), 0)];
+        let spans = [Span::new(0, 3, red()), Span::new(3, 6, blue())];
         let result = merge_spans(6, &spans);
         assert_eq!(result, vec![resolved(0, 3, red()), resolved(3, 6, blue())]);
     }
@@ -178,16 +168,14 @@ mod tests {
     #[test]
     fn intact_padded_span_keeps_padded_flag() {
         // Single keyword-style match that survives merge as-is.
-        let spans = [padded_span(2, 7, red(), 0)];
+        let spans = [padded_span(2, 7, red())];
         let result = merge_spans(10, &spans);
         assert_eq!(result, vec![padded(2, 7, red())]);
     }
 
     #[test]
     fn fragmented_padded_span_loses_padded_flag() {
-        // Padded span 2..7 (priority 1), overridden in 4..5 by a higher-priority
-        // finder (priority 0). Both fragments must have padded=false.
-        let spans = [Span::new(4, 5, blue(), 0), padded_span(2, 7, red(), 1)];
+        let spans = [Span::new(4, 5, blue()), padded_span(2, 7, red())];
         let result = merge_spans(10, &spans);
         assert_eq!(
             result,
@@ -198,16 +186,14 @@ mod tests {
     #[test]
     fn multiple_padded_ranges_in_order() {
         // Two badges far apart — both should survive padded.
-        let spans = [padded_span(0, 4, red(), 0), padded_span(6, 10, blue(), 1)];
+        let spans = [padded_span(0, 4, red()), padded_span(6, 10, blue())];
         let result = merge_spans(10, &spans);
         assert_eq!(result, vec![padded(0, 4, red()), padded(6, 10, blue())]);
     }
 
     #[test]
     fn overlapping_padded_ranges_keep_padding_on_the_intact_one() {
-        // Padded span 4..13 (priority 0) wins its whole range and stays
-        // intact; padded span 0..9 (priority 1) is fragmented down to 0..4.
-        let spans = [padded_span(4, 13, red(), 0), padded_span(0, 9, blue(), 1)];
+        let spans = [padded_span(4, 13, red()), padded_span(0, 9, blue())];
         let result = merge_spans(13, &spans);
         assert_eq!(result, vec![resolved(0, 4, blue()), padded(4, 13, red())]);
     }
