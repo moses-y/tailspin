@@ -66,8 +66,8 @@ pub use core::highlighter::{Error, Highlighter, HighlighterBuilder};
 pub mod config {
     pub use super::core::config::{
         DateTimeConfig, DurationConfig, EmailConfig, IpV4Config, IpV6Config, JsonConfig, JvmStackTraceConfig,
-        KeyValueConfig, KeywordConfig, NumberConfig, PointerConfig, QuoteConfig, RegexConfig, UnixPathConfig,
-        UnixProcessConfig, UrlConfig, UuidConfig,
+        KeyValueConfig, KeywordConfig, NumberConfig, PointerConfig, QuoteConfig, RegexConfig, SizeConfig,
+        UnixPathConfig, UnixProcessConfig, UrlConfig, UuidConfig,
     };
 }
 

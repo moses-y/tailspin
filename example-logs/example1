@@ -59,6 +59,11 @@ GC pause took 300us
 Query planning finished in 980ns
 Session expires in 1h, next sync in 30m
 
+# Sizes
+Heap usage at 512MB of 1.5GiB
+Uploaded 2.0 MB to bucket
+Flushed 64kB from buffer
+
 # URL
 http://example.com/path/to/resource?param1=value1&param2=value2
 http://api.example.com/v2/resources?search=keyword&page=1

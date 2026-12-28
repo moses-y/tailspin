@@ -48,11 +48,11 @@ _tspin() {
                     return 0
                     ;;
                 --enable)
-                    COMPREPLY=($(compgen -W "numbers urls emails pointers dates durations paths quotes key-value-pairs uuids ipv4 processes json keywords" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "numbers urls emails pointers dates durations sizes paths quotes key-value-pairs uuids ipv4 processes json keywords" -- "${cur}"))
                     return 0
                     ;;
                 --disable)
-                    COMPREPLY=($(compgen -W "numbers urls emails pointers dates durations paths quotes key-value-pairs uuids ipv4 processes json keywords" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "numbers urls emails pointers dates durations sizes paths quotes key-value-pairs uuids ipv4 processes json keywords" -- "${cur}"))
                     return 0
                     ;;
                 --extras)

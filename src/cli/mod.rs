@@ -173,6 +173,7 @@ pub enum Base {
     Pointers,
     Dates,
     Durations,
+    Sizes,
     Paths,
     Quotes,
     KeyValuePairs,

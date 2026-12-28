@@ -17,6 +17,7 @@ pub struct Theme {
     pub ipv6: IpV6Config,
     pub dates: DateTimeConfig,
     pub durations: DurationConfig,
+    pub sizes: SizeConfig,
     pub paths: UnixPathConfig,
     pub urls: UrlConfig,
     pub emails: EmailConfig,

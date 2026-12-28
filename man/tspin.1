@@ -5,12 +5,12 @@
 .\"     Title: tspin
 .\"    Author: [see the "AUTHOR(S)" section]
 .\" Generator: Asciidoctor 2.0.26
-.\"      Date: 2026-07-14
+.\"      Date: 2026-12-28
 .\"    Manual: tailspin
-.\"    Source: tailspin 7.0.0
+.\"    Source: tailspin 7.1.0
 .\"  Language: English
 .\"
-.TH "TSPIN" "1" "2026-07-14" "tailspin 7.0.0" "tailspin"
+.TH "TSPIN" "1" "2026-12-28" "tailspin 7.1.0" "tailspin"
 .ie \n(.g .ds Aq \(aq
 .el       .ds Aq '
 .ss \n[.ss] 0
@@ -96,10 +96,10 @@ tspin logfile.txt \-\-highlight red:error,fail \-\-highlight green:success,ok
 .sp
 \fI\-\-enable=[HIGHLIGHT_GROUP]\fP
 .RS 4
-Disable all highlighting groups except the ones specified.
+Enable only the specified highlighting groups, disabling all others.
 Comma separated list of groups.
 Cannot be used with \fB\-\-disable=[HIGHLIGHT_GROUP]\fP.
-Possible groups: numbers, urls, emails, pointers, dates, durations, paths, quotes, key\-value\-pairs, uuids, ipv4, processes, json, keywords.
+Possible groups: numbers, urls, emails, pointers, dates, durations, sizes, paths, quotes, key\-value\-pairs, uuids, ipv4, processes, json, keywords.
 .RE
 .sp
 \fI\-\-disable=[HIGHLIGHT_GROUP]\fP
@@ -108,7 +108,7 @@ Disable the specified highlighting groups.
 Comma separated list of groups.
 Cannot be used with \fB\-\-enable=[HIGHLIGHT_GROUP]\fP.
 The \fIkeywords\fP group controls the builtin keywords (booleans, nulls, log severities and common REST verbs); keywords from the config file and the \fB\-\-highlight\fP flag always apply.
-Possible groups: numbers, urls, emails, pointers, dates, durations, paths, quotes, key\-value\-pairs, uuids, ipv4, processes, json, keywords.
+Possible groups: numbers, urls, emails, pointers, dates, durations, sizes, paths, quotes, key\-value\-pairs, uuids, ipv4, processes, json, keywords.
 .RE
 .sp
 \fI\-\-extras=[EXTRA]\fP

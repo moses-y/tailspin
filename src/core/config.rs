@@ -33,6 +33,18 @@ pub struct DurationConfig {
     pub unit: Style,
 }
 
+/// Configuration for highlighting byte sizes (e.g. `512MB`, `1.5 GiB`).
+#[derive(Debug, Clone, Copy, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct SizeConfig {
+    /// Style applied to the numeric value.
+    pub value: Style,
+    /// Style applied to the decimal separator (`.`).
+    pub separator: Style,
+    /// Style applied to the size unit (e.g. `kB`, `MB`, `GiB`).
+    pub unit: Style,
+}
+
 /// Configuration for highlighting email addresses.
 #[derive(Debug, Clone, Copy, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
@@ -252,6 +264,16 @@ impl Default for NumberConfig {
 impl Default for DurationConfig {
     fn default() -> Self {
         DurationConfig {
+            value: Style::new().fg(Color::Blue),
+            separator: Style::new().fg(Color::Magenta),
+            unit: Style::new().fg(Color::Magenta).italic(),
+        }
+    }
+}
+
+impl Default for SizeConfig {
+    fn default() -> Self {
+        SizeConfig {
             value: Style::new().fg(Color::Blue),
             separator: Style::new().fg(Color::Magenta),
             unit: Style::new().fg(Color::Magenta).italic(),

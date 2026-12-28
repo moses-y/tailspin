@@ -23,6 +23,7 @@ pub(crate) fn build_highlighter(
         ipv6,
         dates,
         durations,
+        sizes,
         paths,
         urls,
         emails,
@@ -78,6 +79,9 @@ pub(crate) fn build_highlighter(
     }
     if base.contains(Base::Durations) {
         b = b.with_duration_highlighter(durations);
+    }
+    if base.contains(Base::Sizes) {
+        b = b.with_size_highlighter(sizes);
     }
     if base.contains(Base::Numbers) {
         b = b.with_number_highlighter(numbers);

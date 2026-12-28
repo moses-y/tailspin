@@ -10,3 +10,4 @@ peer 2001:db8::ff00:42:8329 handshake ok
 java.io.IOException: pipe closed
         at com.example.EmailService.send(EmailService.kt:171)
 {"level": "info", "retries": 3, "ok": true}
+heap 512MB used, 1.5 GiB free

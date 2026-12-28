@@ -14,3 +14,4 @@ peer ␛[36m2001␛[0m:db8::ff00:␛[36m42␛[0m:␛[36m8329␛[0m handshake ok
 java.io.IOException: pipe closed
         at com.example.EmailService.send(EmailService.kt:␛[36m171␛[0m)
 ␛[2m{"level":␛[0m ␛[2m"␛[0m␛[33minfo␛[0m␛[2m",␛[0m ␛[2m"retries":␛[0m ␛[36m3␛[0m␛[2m,␛[0m ␛[2m"ok":␛[0m ␛[3;32mtrue␛[0m␛[2m}␛[0m
+heap ␛[34m512␛[0m␛[3;35mMB␛[0m used, ␛[34m1␛[0m␛[35m.␛[0m␛[34m5␛[0m ␛[3;35mGiB␛[0m free

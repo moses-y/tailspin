@@ -149,6 +149,23 @@ fn bench_individual_highlighters(c: &mut Criterion) {
         b.iter(|| h.apply(black_box(duration_input)));
     });
 
+    group.bench_function("size", |b| {
+        let h = Highlighter::builder()
+            .with_size_highlighter(SizeConfig::default())
+            .build()
+            .unwrap();
+        b.iter(|| h.apply(black_box(LOG_LINE)));
+    });
+
+    group.bench_function("size_match", |b| {
+        let h = Highlighter::builder()
+            .with_size_highlighter(SizeConfig::default())
+            .build()
+            .unwrap();
+        let size_input = "heap 512MB used, 1.5GiB free, sent 2.0 MB, buffer 64 KiB";
+        b.iter(|| h.apply(black_box(size_input)));
+    });
+
     group.bench_function("quote", |b| {
         let h = Highlighter::builder()
             .with_quote_highlighter(QuoteConfig::default())

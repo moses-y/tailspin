@@ -2,7 +2,6 @@ use crate::core::config::*;
 use crate::core::span_pipeline::Pipeline;
 use crate::core::span_pipeline::finders::date_dash::DateDashFinder;
 use crate::core::span_pipeline::finders::date_time::DateTimeFinder;
-use crate::core::span_pipeline::finders::duration::DurationFinder;
 use crate::core::span_pipeline::finders::email::EmailFinder;
 use crate::core::span_pipeline::finders::ip_v4::IpV4Finder;
 use crate::core::span_pipeline::finders::ip_v6::IpV6Finder;
@@ -14,6 +13,7 @@ use crate::core::span_pipeline::finders::number::NumberFinder;
 use crate::core::span_pipeline::finders::pointer::PointerFinder;
 use crate::core::span_pipeline::finders::quote::QuoteFinder;
 use crate::core::span_pipeline::finders::regex::RegexFinder;
+use crate::core::span_pipeline::finders::unit::UnitFinder;
 use crate::core::span_pipeline::finders::unix_path::UnixPathFinder;
 use crate::core::span_pipeline::finders::unix_process::UnixProcessFinder;
 use crate::core::span_pipeline::finders::url::UrlFinder;
@@ -86,6 +86,7 @@ impl Default for Highlighter {
             .with_pointer_highlighter(PointerConfig::default())
             .with_unix_process_highlighter(UnixProcessConfig::default())
             .with_duration_highlighter(DurationConfig::default())
+            .with_size_highlighter(SizeConfig::default())
             .with_number_highlighter(NumberConfig::default())
             .with_quote_highlighter(QuoteConfig::default())
             .build()
@@ -158,7 +159,14 @@ impl HighlighterBuilder {
 
     /// Adds a highlighter for durations.
     pub fn with_duration_highlighter(mut self, config: DurationConfig) -> Self {
-        let finder = DurationFinder::new(config, &mut self.palette);
+        let finder = UnitFinder::durations(config, &mut self.palette);
+        self.add_finder(finder);
+        self
+    }
+
+    /// Adds a highlighter for byte sizes.
+    pub fn with_size_highlighter(mut self, config: SizeConfig) -> Self {
+        let finder = UnitFinder::sizes(config, &mut self.palette);
         self.add_finder(finder);
         self
     }

@@ -33,6 +33,7 @@ fn full_highlighter(keyword_style: Style) -> Highlighter {
         .with_pointer_highlighter(PointerConfig::default())
         .with_unix_process_highlighter(UnixProcessConfig::default())
         .with_duration_highlighter(DurationConfig::default())
+        .with_size_highlighter(SizeConfig::default())
         .with_number_highlighter(NumberConfig::default())
         .with_keyword_highlighters(vec![KeywordConfig {
             words: vec!["ERROR".to_string(), "GET".to_string(), "null".to_string()],
@@ -71,6 +72,8 @@ const FRAGMENTS: &[&str] = &[
     "3.14",
     "150ms",
     "2.5s",
+    "512MB",
+    "1.5 GiB",
     "550e8400-e29b-41d4-a716-446655440000",
     "0xdeadbeef",
     "0xd7b3b2f446e2c21b",

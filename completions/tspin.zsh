@@ -18,15 +18,15 @@ _tspin() {
 
     local context curcontext="$curcontext" state line
     _arguments "${_arguments_options[@]}" : \
-'--theme=[Provide a custom path to a theme file]:THEME:_files' \
-'-e+[Run command and view the output in a pager]:EXEC:_default' \
-'--exec=[Run command and view the output in a pager]:EXEC:_default' \
-'*--highlight=[Highlights in the form color\:word1,word2]:COLOR_WORD:_default' \
-'*--enable=[Enable specific highlighters]:ENABLED:(numbers urls emails pointers dates durations paths quotes key-value-pairs uuids ipv4 processes json keywords)' \
-'*--disable=[Disable specific highlighters]:DISABLED:(numbers urls emails pointers dates durations paths quotes key-value-pairs uuids ipv4 processes json keywords)' \
-'*--extras=[Enable extra highlighters (e.g., --extras ipv6)]:EXTRAS:(ipv6 jvm-stack-trace)' \
-'--pager=[Override the default pager command used by tspin. (e.g. \`--pager="ov -f \[FILE\]"\`)]:PAGER:_default' \
-'--completions=[Print shell completions to stdout]:SHELL:(bash elvish fish powershell zsh)' \
+'--theme=[Provide a custom path to a theme file \[env\: TAILSPIN_THEME=\]]:PATH:_files' \
+'-e+[Run command and view the output in a pager]:COMMAND:_default' \
+'--exec=[Run command and view the output in a pager]:COMMAND:_default' \
+'*--highlight=[Highlights in the form color\:word1,word2 \[possible colors\: black, red, green, yellow, blue, magenta, cyan, white, bright_black, bright_red, bright_green, bright_yellow, bright_blue, bright_magenta, bright_cyan, bright_white\]]:COLOR:WORDS:_default' \
+'*--enable=[Enable only the specified highlighters (disables the rest) \[possible values\: numbers, urls, emails, pointers, dates, durations, sizes, paths, quotes, key-value-pairs, uuids, ipv4, processes, json, keywords\]]:ENABLED:(numbers urls emails pointers dates durations sizes paths quotes key-value-pairs uuids ipv4 processes json keywords)' \
+'*--disable=[Disable the specified highlighters (keeps the rest) \[possible values\: numbers, urls, emails, pointers, dates, durations, sizes, paths, quotes, key-value-pairs, uuids, ipv4, processes, json, keywords\]]:DISABLED:(numbers urls emails pointers dates durations sizes paths quotes key-value-pairs uuids ipv4 processes json keywords)' \
+'*--extras=[Enable extra highlighters (e.g., --extras ipv6) \[possible values\: ipv6, jvm-stack-trace\] \[env\: TAILSPIN_EXTRAS=\]]:EXTRAS:(ipv6 jvm-stack-trace)' \
+'--pager=[Override the default pager command used by tspin. (e.g. \`--pager="ov -f \[FILE\]"\`) \[env\: TAILSPIN_PAGER=\]]:COMMAND:_default' \
+'--completions=[Print shell completions to stdout \[possible values\: bash, elvish, fish, powershell, zsh\]]:SHELL:(bash elvish fish powershell zsh)' \
 '-f[Follow the contents of a file]' \
 '--follow[Follow the contents of a file]' \
 '-p[Print the output to stdout]' \

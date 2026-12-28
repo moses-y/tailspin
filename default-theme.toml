@@ -40,6 +40,11 @@ value = { fg = "blue" }
 separator = { fg = "magenta" }
 unit = { fg = "magenta", italic = true }
 
+[sizes]
+value = { fg = "blue" }
+separator = { fg = "magenta" }
+unit = { fg = "magenta", italic = true }
+
 [paths]
 segment = { fg = "green" }
 separator = { fg = "yellow" }

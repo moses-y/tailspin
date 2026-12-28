@@ -22,6 +22,7 @@ fn exemplar(base: Base) -> &'static str {
         Base::Pointers => "0xd7b3b2f446e2c21b",
         Base::Dates => "2024-09-14T07:57:30.659Z",
         Base::Durations => "took 150ms",
+        Base::Sizes => "used 512MB",
         Base::Paths => "/var/log/nginx/error.log",
         Base::Quotes => "\"quoted text\"",
         Base::KeyValuePairs => "key=value",

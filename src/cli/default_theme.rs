@@ -22,6 +22,7 @@ pub fn default_theme_toml() -> String {
         ipv6,
         dates,
         durations,
+        sizes,
         paths,
         urls,
         emails,
@@ -53,6 +54,7 @@ pub fn default_theme_toml() -> String {
     push_config(&mut out, "ipv6", &ipv6);
     push_config(&mut out, "dates", &dates);
     push_config(&mut out, "durations", &durations);
+    push_config(&mut out, "sizes", &sizes);
     push_config(&mut out, "paths", &paths);
     push_config(&mut out, "urls", &urls);
     push_config(&mut out, "emails", &emails);

@@ -32,14 +32,14 @@ fn no_highlights_should_return_borrowed() {
         "not ==> equal",
         // Contains 'x' → Pointer runs its regex.
         "extra context",
-        // Digit followed by a unit letter → Duration runs its regex.
-        "took 9mx",
+        // Digit followed by a unit letter → Duration and Size run their regex.
+        "took 9mx 9Mx",
         // All trigger characters present — every highlighter reaches its regex.
         //   :  → DateTime                .  → IpV4
         //   -  → DateDash (×4 for UUID) /  → UnixPath
         //   [  → UnixProcess            =  → KeyValue
-        //   x  → Pointer                9m → Duration
-        "mix: [note] x.y a-b-c-d-e ==> w/q 9mx",
+        //   x  → Pointer                9m → Duration   9M → Size
+        "mix: [note] x.y a-b-c-d-e ==> w/q 9mx 9Mx",
     ];
 
     for input in inputs {
