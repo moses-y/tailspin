@@ -80,6 +80,7 @@ tspin \-\-exec \*(Aqkubectl logs \-f pod_name\*(Aq
 \fI\-\-highlight\fP \fBCOLOR1\fP:\fIword1,word2,.\|.\|.\fP \fBCOLOR2\fP:\fIword3,word4,.\|.\|.\fP
 .RS 4
 Highlight the provided comma\-separated words in the specified color.
+Only highlights text that no other highlight group has matched, except for quotes.
 Possible colors are black, red, green, yellow, blue, magenta, cyan, and white, optionally prefixed with bright_ (e.g. bright_red).
 .sp
 .B Example:
@@ -107,7 +108,7 @@ Possible groups: numbers, urls, emails, pointers, dates, durations, sizes, paths
 Disable the specified highlighting groups.
 Comma separated list of groups.
 Cannot be used with \fB\-\-enable=[HIGHLIGHT_GROUP]\fP.
-The \fIkeywords\fP group controls the builtin keywords (booleans, nulls, log severities and common REST verbs); keywords from the config file and the \fB\-\-highlight\fP flag always apply.
+The \fIkeywords\fP group controls the builtin keywords (booleans, nulls, log severities and common REST verbs); keywords from the config file and the \fB\-\-highlight\fP flag are not affected.
 Possible groups: numbers, urls, emails, pointers, dates, durations, sizes, paths, quotes, key\-value\-pairs, uuids, ipv4, processes, json, keywords.
 .RE
 .sp

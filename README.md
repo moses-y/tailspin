@@ -276,6 +276,9 @@ words = ['null', 'true', 'false']
 style = { fg = "red", italic = true }
 ```
 
+Keywords only highlight text that no other highlight group has matched, except for quotes. The keyword `error` is
+highlighted in `"an error"`, but not in `/var/log/error.log`.
+
 ### Adding Keywords from the command line
 
 Sometimes it is more convenient to add highlight groups on the fly without having to edit a TOML. To add highlights from
@@ -297,6 +300,8 @@ When you need more control over the highlighting, you can use the regex highligh
 specify a regex and a style to be applied to the matched text.
 
 It supports one capture group `()`. When found, it will apply the style to the captured text.
+
+Unlike keywords, custom regexes win over every other highlight group except JSON.
 
 ```toml
 [[regexes]]
