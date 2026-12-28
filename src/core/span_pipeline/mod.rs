@@ -444,6 +444,25 @@ mod tests {
     }
 
     #[test]
+    fn control_sequences_come_out_unchanged() {
+        let sequences = [
+            "\x1b]8;;https://example.com/42\x1b\\",
+            "\x1b]8;;https://example.com/42\x07",
+            "\x1b]0;build 42\x07",
+            "\x1b[10;20H",
+            "\x1b[2 q",
+            "\x1b[?25l",
+        ];
+
+        for sequence in sequences {
+            assert_eq!(
+                highlight_numbers(&format!("{sequence}port 8080")),
+                format!("{sequence}port \x1b[36m8080\x1b[0m")
+            );
+        }
+    }
+
+    #[test]
     fn line_start_is_not_moved_by_a_colored_region() {
         let mut palette = Palette::new();
         let key_value = KeyValueFinder::new(

@@ -2,13 +2,16 @@
 //! survives: stripping the ANSI codes from input and output leaves the same
 //! text, except that a background-styled keyword surviving merge intact gains
 //! one padding space on each side (a "badge"). Regions the input has already
-//! colored survive byte-for-byte, codes included.
+//! colored survive byte-for-byte, codes included, and so do its other control
+//! sequences.
 //!
 //! The first property uses a badge-free configuration and compares the text
 //! byte-for-byte; the second enables badges and checks, space-insensitively,
-//! that nothing but spaces changed; the third looks for the colored regions.
+//! that nothing but spaces changed; the third looks for the parts that must survive.
 
 use proptest::prelude::*;
+use regex::Regex;
+use std::borrow::Cow;
 use std::sync::LazyLock;
 use tailspin::Highlighter;
 use tailspin::config::*;
@@ -48,18 +51,11 @@ fn full_highlighter(keyword_style: Style) -> Highlighter {
 static PLAIN: LazyLock<Highlighter> = LazyLock::new(|| full_highlighter(Style::new().fg(Color::Red)));
 static BADGED: LazyLock<Highlighter> = LazyLock::new(|| full_highlighter(Style::new().fg(Color::White).on(Color::Red)));
 
+static COLOR_CODE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\x1b\[[\d;:]*[mK]").unwrap());
+
 /// Removes every SGR (`ESC [ ... m`) and erase-line (`ESC [ K`) sequence.
-fn strip_ansi(styled: &str) -> String {
-    let mut out = String::with_capacity(styled.len());
-    let mut rest = styled;
-    while let Some(esc) = rest.find('\x1b') {
-        out.push_str(&rest[..esc]);
-        let tail = &rest[esc..];
-        let end = tail.find(['m', 'K']).expect("unterminated escape sequence");
-        rest = &tail[end + 1..];
-    }
-    out.push_str(rest);
-    out
+fn strip_ansi(styled: &str) -> Cow<'_, str> {
+    COLOR_CODE.replace_all(styled, "")
 }
 
 const FRAGMENTS: &[&str] = &[
@@ -122,16 +118,25 @@ const REGION_STYLES: &[(&str, &str)] = &[
     ("\x1b[01;31m\x1b[K", "\x1b[m\x1b[K"),
 ];
 
+const CONTROL_SEQUENCES: &[&str] = &[
+    "\x1b]8;;https://example.com/a?b=42\x1b\\",
+    "\x1b]8;;\x07",
+    "\x1b]0;build 42\x07",
+    "\x1b[10;20H",
+    "\x1b[2J",
+    "\x1b[?25l",
+];
+
 #[derive(Debug, Clone)]
 enum Piece {
     Plain(String),
-    Colored(String),
+    Verbatim(String),
 }
 
 impl Piece {
     fn as_str(&self) -> &str {
         match self {
-            Piece::Plain(text) | Piece::Colored(text) => text,
+            Piece::Plain(text) | Piece::Verbatim(text) => text,
         }
     }
 }
@@ -147,14 +152,15 @@ fn colored_region() -> impl Strategy<Value = String> {
 fn piece() -> impl Strategy<Value = Piece> {
     prop_oneof![
         3 => fragment().prop_map(Piece::Plain),
-        1 => colored_region().prop_map(Piece::Colored),
+        1 => colored_region().prop_map(Piece::Verbatim),
+        1 => prop::sample::select(CONTROL_SEQUENCES).prop_map(|sequence| Piece::Verbatim(sequence.to_string())),
     ]
 }
 
 #[derive(Debug, Clone)]
 struct Line {
     text: String,
-    colored_regions: Vec<String>,
+    verbatim: Vec<String>,
 }
 
 fn line() -> impl Strategy<Value = Line> {
@@ -164,11 +170,11 @@ fn line() -> impl Strategy<Value = Line> {
     )
         .prop_map(|(pieces, separator)| Line {
             text: pieces.iter().map(Piece::as_str).collect::<Vec<_>>().join(separator),
-            colored_regions: pieces
+            verbatim: pieces
                 .into_iter()
                 .filter_map(|piece| match piece {
                     Piece::Plain(_) => None,
-                    Piece::Colored(region) => Some(region),
+                    Piece::Verbatim(text) => Some(text),
                 })
                 .collect(),
         })
@@ -188,15 +194,15 @@ proptest! {
     }
 
     #[test]
-    fn already_colored_regions_survive_unchanged(line in line()) {
+    fn colored_regions_and_control_sequences_survive_unchanged(line in line()) {
         for highlighter in [&PLAIN, &BADGED] {
             let output = highlighter.apply(&line.text);
             let mut rest = &*output;
 
-            for region in &line.colored_regions {
-                let found = rest.find(region.as_str());
-                prop_assert!(found.is_some(), "{region:?} is missing from {rest:?}");
-                rest = &rest[found.unwrap() + region.len()..];
+            for text in &line.verbatim {
+                let found = rest.find(text.as_str());
+                prop_assert!(found.is_some(), "{text:?} is missing from {rest:?}");
+                rest = &rest[found.unwrap() + text.len()..];
             }
         }
     }

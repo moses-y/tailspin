@@ -5,6 +5,8 @@ use memchr::{memchr, memchr_iter};
 use super::span::Span;
 
 const ESC: u8 = b'\x1b';
+const CSI: &str = "\x1b[";
+const OSC: &str = "\x1b]";
 
 /// Input that already carries ANSI colors, reduced to the text a reader sees.
 #[derive(Debug)]
@@ -63,7 +65,7 @@ impl Precolored {
     }
 }
 
-/// A style change (`ESC[…m`), or the erase-line (`ESC[K`) that grep adds after each one.
+/// A control sequence: `ESC[…` (CSI), like colors, or `ESC]…` (OSC), like hyperlinks.
 struct Escape<'a> {
     start: usize,
     end: usize,
@@ -72,20 +74,32 @@ struct Escape<'a> {
 
 impl<'a> Escape<'a> {
     fn at(input: &'a str, start: usize) -> Option<Self> {
-        let body = input[start..].strip_prefix("\x1b[")?;
-        let len = body.bytes().position(|b| !matches!(b, b'0'..=b'9' | b';' | b':'))?;
-        let sgr_params = match body.as_bytes()[len] {
-            b'm' => Some(&body[..len]),
-            b'K' => None,
-            _ => return None,
-        };
+        let text = &input[start..];
+        let len = csi_len(text).or_else(|| osc_len(text))?;
 
         Some(Self {
             start,
-            end: start + "\x1b[".len() + len + 1,
-            sgr_params,
+            end: start + len,
+            sgr_params: text[..len]
+                .strip_prefix(CSI)
+                .and_then(|params| params.strip_suffix('m')),
         })
     }
+}
+
+fn csi_len(text: &str) -> Option<usize> {
+    let body = text.strip_prefix(CSI)?;
+    let last = body.bytes().position(|b| !matches!(b, b' '..=b'?'))?;
+
+    matches!(body.as_bytes()[last], b'@'..=b'~').then_some(CSI.len() + last + 1)
+}
+
+fn osc_len(text: &str) -> Option<usize> {
+    let body = text.strip_prefix(OSC)?;
+    let last = body.find(['\x07', '\x1b'])?;
+    let terminator = ["\x07", "\x1b\\"].into_iter().find(|t| body[last..].starts_with(t))?;
+
+    Some(OSC.len() + last + terminator.len())
 }
 
 /// The styles in effect, as a bit set of the SGR codes that would switch them off.

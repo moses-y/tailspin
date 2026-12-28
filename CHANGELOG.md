@@ -24,6 +24,7 @@
 ### Fixed
 
 - Text that is already colored in the input keeps its colors
+- Hyperlinks and other control sequences in the input are no longer broken
 - Times in Apache and nginx access logs no longer include the last digit of the year
 - URL paths containing `@` are now highlighted in full
 - Both addresses in `10.0.0.1/10.0.0.2` are now highlighted
