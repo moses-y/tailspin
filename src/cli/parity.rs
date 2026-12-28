@@ -131,6 +131,7 @@ fn library_default_matches_the_cli_default_configuration() {
     let overlap_seeds = [
         "http://192.168.0.1/health",
         "/var/lib/550e8400-e29b-41d4-a716-446655440000/data",
+        "\"took 42\"",
     ];
     let exemplars = Base::value_variants().iter().map(|&base| exemplar(base));
 
