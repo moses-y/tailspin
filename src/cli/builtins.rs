@@ -4,7 +4,7 @@ use tailspin::style::{Color, Style};
 pub fn builtin_keywords() -> Vec<KeywordConfig> {
     let severity_levels = vec![
         KeywordConfig {
-            words: vec!["ERROR".to_string()],
+            words: vec!["ERROR".to_string(), "FATAL".to_string(), "CRITICAL".to_string()],
             style: Style::new().fg(Color::Red),
         },
         KeywordConfig {

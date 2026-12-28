@@ -2,6 +2,10 @@
 
 ## 7.1.0 (Unreleased)
 
+### Added
+
+- Highlight `FATAL` and `CRITICAL` by default
+
 ### Changed
 
 - Restyled and clarified the `--help` output
