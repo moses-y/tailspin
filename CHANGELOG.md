@@ -29,6 +29,7 @@
 - URL paths containing `@` are now highlighted in full
 - Both addresses in `10.0.0.1/10.0.0.2` are now highlighted
 - Keywords with a background color no longer add spaces around text that another highlighter has colored
+- Ctrl+C on Windows no longer leaves the terminal unresponsive ([#298](https://github.com/bensadeh/tailspin/issues/298))
 
 ### Crate
 

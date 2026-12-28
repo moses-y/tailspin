@@ -146,10 +146,11 @@ mod platform {
     use std::process::ExitStatus;
 
     pub fn ignore_sigint() -> std::io::Result<()> {
-        Ok(())
+        ctrlc::set_handler(|| {}).map_err(std::io::Error::other)
     }
 
-    pub fn interrupted_by_user(_status: ExitStatus) -> bool {
-        false
+    pub fn interrupted_by_user(status: ExitStatus) -> bool {
+        const STATUS_CONTROL_C_EXIT: i32 = 0xC000_013A_u32.cast_signed();
+        status.code() == Some(STATUS_CONTROL_C_EXIT)
     }
 }
