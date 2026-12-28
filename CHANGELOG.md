@@ -5,10 +5,12 @@
 ### Changed
 
 - Restyled and clarified the `--help` output
+- Timezone offsets like `+02:00`, `-0700` and `+02` are now highlighted as part of the time
 
 ### Fixed
 
 - Text that is already colored in the input keeps its colors
+- Times in Apache and nginx access logs no longer include the last digit of the year
 
 ## 7.0.0
 

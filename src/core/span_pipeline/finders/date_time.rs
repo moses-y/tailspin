@@ -17,15 +17,19 @@ pub(crate) struct DateTimeFinder {
 
 impl DateTimeFinder {
     pub fn new(config: DateTimeConfig, palette: &mut Palette) -> Self {
-        // Match structure: [T| ]? H?H:MM:SS [.,:]digits? Z?
+        // Match structure: [T| ]? H?H:MM:SS [.,:]digits? zone?
         // We use find_iter and parse the fixed structure from match bytes.
         let pattern = r"(?x)
-            [T\s]?
+            (?:[T\s]|\b)
             (?:[01]?\d|2[0-3]):
             [0-5]\d:
             [0-5]\d
             (?:[.,:]  \d+)?
-            Z?
+            (?:
+                Z
+                | \s?[+-](?:0\d|1[0-4]):?[0-5]\d\b  # +02:00, +0200 or a detached +0200
+                | [+-](?:0\d|1[0-4])\b               # +02
+            )?
         ";
 
         let regex = build_regex(pattern);
@@ -85,9 +89,9 @@ impl Finder for DateTimeFinder {
                 }
             }
 
-            // Optional Z suffix
-            if pos < bytes.len() && bytes[pos] == b'Z' {
-                collector.push(s + pos, s + pos + 1, self.zone);
+            // Optional zone suffix
+            if pos < bytes.len() {
+                collector.push(s + pos, m.end(), self.zone);
             }
         }
     }
@@ -160,6 +164,32 @@ mod tests {
         assert!(texts.contains(&"07"));
         assert!(texts.contains(&"30"));
         assert!(texts.contains(&"659"));
+        assert!(texts.contains(&"+02:00"));
+    }
+
+    #[test]
+    fn timezone_offset_formats() {
+        for (input, zone) in [
+            ("07:57:30+02:00", "+02:00"),
+            ("07:57:30-0700", "-0700"),
+            ("07:57:30+02", "+02"),
+            ("07:57:30 +0530", " +0530"),
+        ] {
+            let texts = span_texts(input, &make_finder());
+            assert_eq!(texts, ["07", ":", "57", ":", "30", zone], "{input}");
+        }
+    }
+
+    #[test]
+    fn date_after_time_is_not_a_timezone_offset() {
+        let texts = span_texts("07:57:30-2024-09-14", &make_finder());
+        assert_eq!(texts, ["07", ":", "57", ":", "30"]);
+    }
+
+    #[test]
+    fn common_log_format() {
+        let texts = span_texts("[28/Dec/2026:10:15:30 +0000]", &make_finder());
+        assert_eq!(texts, ["10", ":", "15", ":", "30", " +0000"]);
     }
 
     #[test]
