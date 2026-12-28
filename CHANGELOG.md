@@ -21,6 +21,7 @@
 
 - Text that is already colored in the input keeps its colors
 - Times in Apache and nginx access logs no longer include the last digit of the year
+- URL paths containing `@` are now highlighted in full
 
 ### Crate
 

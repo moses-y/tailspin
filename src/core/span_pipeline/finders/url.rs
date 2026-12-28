@@ -33,7 +33,7 @@ impl UrlFinder {
         let rest = r"
             (?P<host>[A-Za-z0-9._\-]+)?
             (?:(?P<port_sep>:)(?P<port>\d{1,5}))?
-            (?P<path>(?:/[A-Za-z0-9._~\-/%+()]*)?)
+            (?P<path>(?:/[A-Za-z0-9._~\-/%+()@]*)?)
             (?P<query>\?[A-Za-z0-9._~\-/%+&=;,@!*()?:]*)?";
         let url_regex = build_regex(&[scheme, rest].concat());
         let url_with_user_regex = build_regex(&[scheme, user, rest].concat());
@@ -253,9 +253,8 @@ mod tests {
 
     #[test]
     fn at_sign_in_path_is_not_user_info() {
-        let texts = span_texts("https://example.com/@scope/pkg", &finder());
-        assert_eq!(texts[..2], ["https", "example.com"]);
-        assert!(!texts.contains(&"@"));
+        let texts = span_texts("https://example.com/@scope/pkg?v=1", &finder());
+        assert_eq!(texts, ["https", "example.com", "/@scope/pkg", "?", "v", "=", "1"]);
     }
 
     #[test]
