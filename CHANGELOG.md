@@ -19,6 +19,7 @@
 - Timezone offsets like `+02:00`, `-0700` and `+02` are now highlighted as part of the time
 - `--extras ipv6` is now much faster
 - IPv6 addresses with a netmask over 128 are highlighted again
+- Versions like `v1.2.3` and `1.25.3` are now highlighted as one number
 
 ### Fixed
 
