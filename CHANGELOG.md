@@ -16,6 +16,8 @@
 
 - Restyled and clarified the `--help` output
 - Timezone offsets like `+02:00`, `-0700` and `+02` are now highlighted as part of the time
+- `--extras ipv6` is now much faster
+- IPv6 addresses with a netmask over 128 are highlighted again
 
 ### Fixed
 

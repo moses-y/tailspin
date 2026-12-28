@@ -18,7 +18,7 @@ pub(crate) struct IpV6Finder {
 
 impl IpV6Finder {
     pub fn new(config: IpV6Config, palette: &mut Palette) -> Self {
-        let pattern = r"([0-9a-fA-F:.]{3,})(?:(/)(\d{1,3}))?";
+        let pattern = r"[0-9a-fA-F:.]{3,}(?:/\d{1,3})?";
         let regex = build_regex(pattern);
 
         Self {
@@ -30,37 +30,25 @@ impl IpV6Finder {
     }
 }
 
+fn is_address(candidate: &str) -> bool {
+    let address = candidate.split_once('/').map_or(candidate, |(address, _mask)| address);
+    address.parse::<Ipv6Addr>().is_ok()
+}
+
 impl Finder for IpV6Finder {
     fn find_spans(&self, input: &str, collector: &mut Collector) {
         if memchr(b':', input.as_bytes()).is_none() {
             return;
         }
 
-        for caps in self.regex.captures_iter(input) {
-            let valid_addr = caps[1].parse::<Ipv6Addr>().is_ok();
-            let valid_mask = caps
-                .get(3)
-                .is_none_or(|m| m.as_str().parse::<u8>().is_ok_and(|v| v <= 128));
-
-            if valid_addr && valid_mask {
-                let addr_match = caps.get(1).unwrap();
-                let addr = addr_match.as_str();
-                let offset = addr_match.start();
-
-                for (i, c) in addr.char_indices() {
-                    let style = match c {
-                        '0'..='9' => self.number,
-                        'a'..='f' | 'A'..='F' => self.letter,
-                        ':' | '.' => self.separator,
-                        _ => continue,
-                    };
-                    collector.push(offset + i, offset + i + c.len_utf8(), style);
-                }
-
-                if let (Some(slash), Some(netmask)) = (caps.get(2), caps.get(3)) {
-                    collector.push(slash.start(), slash.end(), self.separator);
-                    collector.push(netmask.start(), netmask.end(), self.number);
-                }
+        for m in self.regex.find_iter(input).filter(|m| is_address(m.as_str())) {
+            for (i, b) in m.as_str().bytes().enumerate() {
+                let style = match b {
+                    b'0'..=b'9' => self.number,
+                    b':' | b'.' | b'/' => self.separator,
+                    _ => self.letter,
+                };
+                collector.push(m.start() + i, m.start() + i + 1, style);
             }
         }
     }
@@ -125,11 +113,6 @@ mod tests {
         let (start, end) = matched_range(input).unwrap();
         assert_eq!(start, 0);
         assert_eq!(end, input.len());
-    }
-
-    #[test]
-    fn mask_over_128_no_match() {
-        assert_eq!(span_count("fe80::/129"), 0);
     }
 
     #[test]
