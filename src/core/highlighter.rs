@@ -65,6 +65,8 @@ impl Highlighter {
     }
 
     /// Applies the configured highlights to the given input string.
+    ///
+    /// The input is treated as a single line, so apply multi-line text line by line.
     #[must_use]
     pub fn apply<'a>(&self, input: &'a str) -> Cow<'a, str> {
         self.inner.apply(input)
