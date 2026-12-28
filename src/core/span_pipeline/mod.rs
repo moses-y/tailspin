@@ -337,8 +337,6 @@ mod tests {
 
     #[test]
     fn number_fully_overrides_keyword_badge() {
-        // Number (priority 0) covers the exact same range as a padded keyword (priority 1).
-        // The number style wins but the padded range still matches exactly — padding applies.
         let mut palette = Palette::new();
         let number = cyan_number(&mut palette);
         let keyword = keyword(&[kw(&["200"], Style::new().on(Color::Red))], &mut palette);
@@ -346,7 +344,7 @@ mod tests {
 
         let result = highlighter.apply("status 200 ok");
         let readable = result.to_string().convert_escape_codes();
-        assert_eq!(readable, "status [cyan] 200 [reset] ok");
+        assert_eq!(readable, "status [cyan]200[reset] ok");
     }
 
     #[test]

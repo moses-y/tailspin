@@ -19,9 +19,9 @@ pub(crate) struct ResolvedSpan {
 ///
 /// Each span carries its own `priority` (lower numbers win conflicts, so
 /// earlier finders take precedence) and `padded` flag. Any resolved fragment
-/// whose `(start, end)` exactly matches a padded span gets `padded = true`;
+/// whose range and style exactly match a padded span gets `padded = true`;
 /// fragments that don't match exactly get `padded = false` — this is how a
-/// fragmented badge loses its surrounding spaces.
+/// fragmented or overridden badge loses its surrounding spaces.
 ///
 /// Returns spans sorted by position with no gaps or overlaps.
 pub(crate) fn merge_spans(input_len: usize, spans: &[Span]) -> Vec<ResolvedSpan> {
@@ -49,11 +49,15 @@ pub(crate) fn merge_spans(input_len: usize, spans: &[Span]) -> Vec<ResolvedSpan>
     // Padded spans, sorted for the exact-match lookup in phase 2. Padding is
     // rare (only background-styled keywords), so this is usually empty and
     // allocates nothing.
-    let mut padded_ranges: Vec<(usize, usize)> = spans.iter().filter(|s| s.padded).map(|s| (s.start, s.end)).collect();
-    padded_ranges.sort_unstable();
+    let mut badges: Vec<(usize, usize, StyleId)> = spans
+        .iter()
+        .filter(|s| s.padded)
+        .map(|s| (s.start, s.end, s.style))
+        .collect();
+    badges.sort_unstable();
 
     // Phase 2: Run-length encode into ResolvedSpans, setting `padded` for
-    // fragments whose endpoints exactly match a padded span.
+    // fragments that exactly match a padded span.
     let mut result = Vec::new();
     let mut i = 0;
     while i < input_len {
@@ -62,7 +66,7 @@ pub(crate) fn merge_spans(input_len: usize, spans: &[Span]) -> Vec<ResolvedSpan>
             while i < input_len && style_map[i].is_some_and(|(s, _)| s == style) {
                 i += 1;
             }
-            let padded = padded_ranges.binary_search(&(start, i)).is_ok();
+            let padded = badges.binary_search(&(start, i, style)).is_ok();
             result.push(ResolvedSpan {
                 start,
                 end: i,

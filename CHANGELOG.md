@@ -28,6 +28,7 @@
 - Times in Apache and nginx access logs no longer include the last digit of the year
 - URL paths containing `@` are now highlighted in full
 - Both addresses in `10.0.0.1/10.0.0.2` are now highlighted
+- Keywords with a background color no longer add spaces around text that another highlighter has colored
 
 ### Crate
 

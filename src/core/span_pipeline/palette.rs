@@ -6,7 +6,7 @@ use crate::style::Style;
 
 /// A compact handle to an interned [`Style`]: an index into the [`Palette`]'s
 /// precomputed ANSI prefixes. Spans carry this instead of the style itself.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) struct StyleId(u16);
 
 #[cfg(test)]
