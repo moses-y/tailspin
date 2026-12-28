@@ -21,8 +21,8 @@ impl IpV4Finder {
             (?P<o2>\d{1,3})(?P<d2>\.)
             (?P<o3>\d{1,3})(?P<d3>\.)
             (?P<o4>\d{1,3})
-            (?:(?P<slash>/)(?P<mask>\d{1,2}))?
-            \b";
+            \b
+            (?:(?P<slash>/)(?P<mask>\d{1,2})\.?(?:$|(?u:[^.\w])))?";
         let regex = build_regex(pattern);
 
         Self {
@@ -97,6 +97,21 @@ mod tests {
         assert!(texts.contains(&"1"));
         assert!(texts.contains(&"/"));
         assert!(texts.contains(&"24"));
+    }
+
+    #[test]
+    fn cidr_at_the_end_of_a_sentence() {
+        let texts = span_texts("route 10.0.0.0/8.", &make_finder());
+        assert_eq!(texts, ["10", ".", "0", ".", "0", ".", "0", "/", "8"]);
+    }
+
+    #[test]
+    fn two_addresses_separated_by_a_slash() {
+        let texts = span_texts("10.0.0.1/10.0.0.2:2181", &make_finder());
+        assert_eq!(
+            texts,
+            ["10", ".", "0", ".", "0", ".", "1", "10", ".", "0", ".", "0", ".", "2"]
+        );
     }
 
     #[test]
