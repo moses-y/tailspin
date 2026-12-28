@@ -11,6 +11,7 @@
 - Highlight URLs with any scheme, like `postgres://` and `s3://`
 - Added `scheme` to the `[urls]` theme table for schemes other than `http` and `https`
 - Highlight `user@` and `user:password@` in URLs
+- Highlight keys with dots and dashes, like `http.method=` and `req-id=`
 
 ### Changed
 

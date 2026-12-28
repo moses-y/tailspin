@@ -18,7 +18,7 @@ impl KeyValueFinder {
     pub fn new(config: KeyValueConfig, palette: &mut Palette) -> Self {
         // The (?:^|\s) anchor is zero-width at start-of-string or consumes one
         // whitespace byte. We use find_iter and skip that leading byte manually.
-        let pattern = r"(?:^|\s)\w+\b=";
+        let pattern = r"(?:^|\s)\w+(?:[.\-]\w+)*=";
         let regex = build_regex(pattern);
 
         Self {
@@ -79,6 +79,12 @@ mod tests {
     fn key_value_at_start_of_line() {
         let texts = span_texts("key=value", &make_finder());
         assert_eq!(texts, ["key", "="]);
+    }
+
+    #[test]
+    fn keys_with_dots_and_dashes() {
+        let texts = span_texts("http.status_code=200 req-id=abc", &make_finder());
+        assert_eq!(texts, ["http.status_code", "=", "req-id", "="]);
     }
 
     #[test]
