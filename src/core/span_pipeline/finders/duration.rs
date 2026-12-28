@@ -20,7 +20,7 @@ impl DurationFinder {
             \b
             (?P<integer>\d+)                    # integer part
             (?:(?P<dot>\.)(?P<fraction>\d+))?   # optional fractional part
-            (?P<unit>ns|us|ms|s|m|h)            # time unit
+            (?P<unit>ns|us|µs|ms|s|m|h)         # time unit
             \b
         ";
 
@@ -37,8 +37,9 @@ impl DurationFinder {
 
 impl Finder for DurationFinder {
     fn find_spans(&self, input: &str, collector: &mut Collector) {
-        // Every match contains a digit immediately followed by its unit's first letter.
-        let digit_then_unit = |w: &[u8]| w[0].is_ascii_digit() && matches!(w[1], b'n' | b'u' | b'm' | b's' | b'h');
+        // Every match contains a digit immediately followed by its unit's first byte (0xC2 for `µ`).
+        let digit_then_unit =
+            |w: &[u8]| w[0].is_ascii_digit() && matches!(w[1], b'n' | b'u' | 0xC2 | b'm' | b's' | b'h');
         if !input.as_bytes().windows(2).any(digit_then_unit) {
             return;
         }
@@ -86,6 +87,12 @@ mod tests {
     fn finds_every_unit() {
         let texts = span_texts("5ns 5us 5ms 5s 5m 5h", &make_finder());
         assert_eq!(texts, ["5", "ns", "5", "us", "5", "ms", "5", "s", "5", "m", "5", "h"]);
+    }
+
+    #[test]
+    fn finds_micro_sign_unit() {
+        let texts = span_texts("took 250.5µs", &make_finder());
+        assert_eq!(texts, ["250", ".", "5", "µs"]);
     }
 
     #[test]

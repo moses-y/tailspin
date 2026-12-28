@@ -29,7 +29,7 @@ pub struct DurationConfig {
     pub value: Style,
     /// Style applied to the decimal separator (`.`).
     pub separator: Style,
-    /// Style applied to the time unit (`ns`, `us`, `ms`, `s`, `m`, `h`).
+    /// Style applied to the time unit (`ns`, `us`, `µs`, `ms`, `s`, `m`, `h`).
     pub unit: Style,
 }
 

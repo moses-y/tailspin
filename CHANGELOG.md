@@ -5,6 +5,7 @@
 ### Added
 
 - Highlight `FATAL` and `CRITICAL` by default
+- Highlight durations in `µs`
 
 ### Changed
 
