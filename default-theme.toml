@@ -47,6 +47,7 @@ separator = { fg = "yellow" }
 [urls]
 http = { fg = "red", faint = true }
 https = { fg = "green", faint = true }
+scheme = { fg = "yellow", faint = true }
 host = { fg = "blue", faint = true }
 path = { fg = "blue" }
 query_params_key = { fg = "magenta" }

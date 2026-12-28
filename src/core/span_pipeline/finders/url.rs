@@ -1,4 +1,5 @@
 use super::build_regex;
+use memchr::memchr;
 use memchr::memchr_iter;
 use memchr::memmem;
 use regex::Regex;
@@ -11,9 +12,11 @@ use super::super::span::{Collector, Finder};
 #[derive(Debug, Clone)]
 pub(crate) struct UrlFinder {
     url_regex: Regex,
+    url_with_user_regex: Regex,
     query_params_regex: Regex,
     http: StyleId,
     https: StyleId,
+    scheme: StyleId,
     host: StyleId,
     path: StyleId,
     query_params_key: StyleId,
@@ -23,13 +26,17 @@ pub(crate) struct UrlFinder {
 
 impl UrlFinder {
     pub fn new(config: UrlConfig, palette: &mut Palette) -> Self {
-        let url_pattern = r"(?x)
-            (?P<protocol>https?) (:) (//)
-            (?P<host>[A-Za-z0-9._\-]+)
+        let scheme = r"(?x)
+            (?P<protocol>[A-Za-z][A-Za-z0-9+\-]*) (:) (//)";
+        let user = r"
+            (?:(?P<user>[A-Za-z0-9._~\-%+*:]+)(?P<at>@))?";
+        let rest = r"
+            (?P<host>[A-Za-z0-9._\-]+)?
             (?:(?P<port_sep>:)(?P<port>\d{1,5}))?
             (?P<path>(?:/[A-Za-z0-9._~\-/%+()]*)?)
             (?P<query>\?[A-Za-z0-9._~\-/%+&=;,@!*()?:]*)?";
-        let url_regex = build_regex(url_pattern);
+        let url_regex = build_regex(&[scheme, rest].concat());
+        let url_with_user_regex = build_regex(&[scheme, user, rest].concat());
 
         let query_params_pattern = r"(?x)
             (?P<delimiter>[?&])
@@ -40,9 +47,11 @@ impl UrlFinder {
 
         Self {
             url_regex,
+            url_with_user_regex,
             query_params_regex,
             http: palette.intern(config.http),
             https: palette.intern(config.https),
+            scheme: palette.intern(config.scheme),
             host: palette.intern(config.host),
             path: palette.intern(config.path),
             query_params_key: palette.intern(config.query_params_key),
@@ -72,19 +81,31 @@ impl Finder for UrlFinder {
             return;
         }
 
-        for caps in self.url_regex.captures_iter(input) {
+        let url_regex = if memchr(b'@', input.as_bytes()).is_some() {
+            &self.url_with_user_regex
+        } else {
+            &self.url_regex
+        };
+
+        for caps in url_regex.captures_iter(input) {
             let full_match = caps.get(0).unwrap();
             let full_str = full_match.as_str();
             let trim_count = count_unbalanced_trailing_parens(full_str);
 
             if let Some(protocol) = caps.name("protocol") {
-                let style = if protocol.as_str() == "https" {
-                    self.https
-                } else {
-                    self.http
+                let style = match protocol.as_str() {
+                    "http" => self.http,
+                    "https" => self.https,
+                    _ => self.scheme,
                 };
                 collector.push(protocol.start(), protocol.end(), style);
                 // "://" is not styled — left as plain text
+            }
+
+            if let Some(user) = caps.name("user") {
+                let at = caps.name("at").unwrap();
+                collector.push(user.start(), user.end(), self.host);
+                collector.push(at.start(), at.end(), self.symbols);
             }
 
             if let Some(host_match) = caps.name("host") {
@@ -155,6 +176,7 @@ mod tests {
             UrlConfig {
                 http: Style::new().fg(Color::Red),
                 https: Style::new().fg(Color::Green),
+                scheme: Style::new().fg(Color::BrightRed),
                 host: Style::new().fg(Color::Blue),
                 path: Style::new().fg(Color::Cyan),
                 query_params_key: Style::new().fg(Color::Magenta),
@@ -197,6 +219,57 @@ mod tests {
         assert!(texts.contains(&"3000"));
         assert!(texts.contains(&"key"));
         assert!(texts.contains(&"val"));
+    }
+
+    #[test]
+    fn matches_any_scheme() {
+        let f = finder();
+        for (input, expected) in [
+            ("ws://localhost:9000", vec!["ws", "localhost", ":", "9000"]),
+            ("s3://bucket/key.json", vec!["s3", "bucket", "/key.json"]),
+            ("file:///etc/hosts", vec!["file", "/etc/hosts"]),
+            ("jdbc:mysql://db/app", vec!["mysql", "db", "/app"]),
+        ] {
+            assert_eq!(span_texts(input, &f), expected, "{input}");
+        }
+    }
+
+    #[test]
+    fn matches_user_info() {
+        let f = finder();
+        for (input, expected) in [
+            (
+                "git+ssh://git@github.com/a",
+                vec!["git+ssh", "git", "@", "github.com", "/a"],
+            ),
+            (
+                "redis://app:***@cache:6379",
+                vec!["redis", "app:***", "@", "cache", ":", "6379"],
+            ),
+        ] {
+            assert_eq!(span_texts(input, &f), expected, "{input}");
+        }
+    }
+
+    #[test]
+    fn at_sign_in_path_is_not_user_info() {
+        let texts = span_texts("https://example.com/@scope/pkg", &finder());
+        assert_eq!(texts[..2], ["https", "example.com"]);
+        assert!(!texts.contains(&"@"));
+    }
+
+    #[test]
+    fn each_scheme_has_its_own_style() {
+        let f = finder();
+        for (input, style) in [
+            ("http://a.com", f.http),
+            ("https://a.com", f.https),
+            ("postgres://a.com", f.scheme),
+        ] {
+            let mut collector = Collector::new();
+            f.find_spans(input, &mut collector);
+            assert_eq!(collector.into_spans()[0].style, style, "{input}");
+        }
     }
 
     #[test]

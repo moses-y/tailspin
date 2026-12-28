@@ -6,6 +6,8 @@ use crate::core::config::DurationConfig;
 use super::super::palette::{Palette, StyleId};
 use super::super::span::{Collector, Finder};
 
+const MICRO_SIGN_FIRST_BYTE: u8 = "µ".as_bytes()[0];
+
 #[derive(Debug, Clone)]
 pub(crate) struct DurationFinder {
     regex: Regex,
@@ -37,9 +39,10 @@ impl DurationFinder {
 
 impl Finder for DurationFinder {
     fn find_spans(&self, input: &str, collector: &mut Collector) {
-        // Every match contains a digit immediately followed by its unit's first byte (0xC2 for `µ`).
-        let digit_then_unit =
-            |w: &[u8]| w[0].is_ascii_digit() && matches!(w[1], b'n' | b'u' | 0xC2 | b'm' | b's' | b'h');
+        // Every match contains a digit immediately followed by its unit's first letter.
+        let digit_then_unit = |w: &[u8]| {
+            w[0].is_ascii_digit() && matches!(w[1], b'n' | b'u' | MICRO_SIGN_FIRST_BYTE | b'm' | b's' | b'h')
+        };
         if !input.as_bytes().windows(2).any(digit_then_unit) {
             return;
         }

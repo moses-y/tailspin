@@ -101,7 +101,9 @@ pub struct UrlConfig {
     pub http: Style,
     /// Style for "https" scheme.
     pub https: Style,
-    /// Style for the hostname.
+    /// Style for any other scheme.
+    pub scheme: Style,
+    /// Style for the user info, hostname and port.
     pub host: Style,
     /// Style for URL paths.
     pub path: Style,
@@ -322,6 +324,7 @@ impl Default for UrlConfig {
         UrlConfig {
             http: Style::new().fg(Color::Red).faint(),
             https: Style::new().fg(Color::Green).faint(),
+            scheme: Style::new().fg(Color::Yellow).faint(),
             host: Style::new().fg(Color::Blue).faint(),
             path: Style::new().fg(Color::Blue),
             query_params_key: Style::new().fg(Color::Magenta),

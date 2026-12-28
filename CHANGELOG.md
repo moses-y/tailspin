@@ -6,6 +6,9 @@
 
 - Highlight `FATAL` and `CRITICAL` by default
 - Highlight durations in `µs`
+- Highlight URLs with any scheme, like `postgres://` and `s3://`
+- Added `scheme` to the `[urls]` theme table for schemes other than `http` and `https`
+- Highlight `user@` and `user:password@` in URLs
 
 ### Changed
 
@@ -16,6 +19,10 @@
 
 - Text that is already colored in the input keeps its colors
 - Times in Apache and nginx access logs no longer include the last digit of the year
+
+### Crate
+
+- `UrlConfig` has a new `scheme` field
 
 ## 7.0.0
 
