@@ -28,6 +28,11 @@ fn stderr_of(output: &Output) -> String {
     String::from_utf8_lossy(&output.stderr).into_owned()
 }
 
+fn numbered_lines(count: usize) -> String {
+    let numbers: Vec<String> = (1..=count).map(|n| n.to_string()).collect();
+    numbers.join("\n") + "\n"
+}
+
 /// Makes ANSI escapes visible in snapshots.
 fn readable(output: &Output) -> String {
     stdout_of(output).replace('\x1b', "␛")
@@ -169,6 +174,56 @@ fn exec_failure_fails_tspin_but_keeps_output() {
     assert_eq!(output.status.code(), Some(1));
     assert!(stdout_of(&output).contains("partial result"));
     assert!(stderr_of(&output).contains("--exec command failed (exit status: 3)"));
+}
+
+#[cfg(unix)]
+#[test]
+fn exec_failure_keeps_every_line_of_a_large_output() {
+    let output = tspin()
+        .args(["-p", "--disable", "numbers", "--exec", "seq 1 300000; exit 3"])
+        .output()
+        .unwrap();
+
+    assert_eq!(output.status.code(), Some(1));
+    assert!(stderr_of(&output).contains("--exec command failed (exit status: 3)"));
+    assert!(stdout_of(&output) == numbered_lines(300_000), "lines lost or reordered");
+}
+
+#[cfg(unix)]
+#[test]
+fn stdin_read_error_fails_tspin() {
+    let directory = std::fs::File::open("tests").unwrap();
+
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_tspin"))
+        .env("XDG_CONFIG_HOME", EMPTY_CONFIG_DIR.path())
+        .env_remove("TAILSPIN_PAGER")
+        .env_remove("TAILSPIN_EXTRAS")
+        .env_remove("TAILSPIN_THEME")
+        .stdin(directory)
+        .output()
+        .unwrap();
+
+    assert_eq!(output.status.code(), Some(1));
+    assert!(stderr_of(&output).contains("Is a directory"));
+}
+
+#[test]
+fn pager_opens_after_the_whole_file_is_written() {
+    let dir = tempfile::tempdir().unwrap();
+    let log = dir.path().join("large.log");
+    std::fs::write(&log, numbered_lines(1_000_000)).unwrap();
+
+    let output = tspin()
+        .arg(&log)
+        .args(["--disable", "numbers", "--pager", "cat [FILE]"])
+        .output()
+        .unwrap();
+
+    assert!(output.status.success());
+    assert!(
+        stdout_of(&output) == numbered_lines(1_000_000),
+        "the pager saw a partial file"
+    );
 }
 
 #[test]
@@ -336,6 +391,58 @@ fn stream_error_while_paging_kills_the_pager() {
     let output = output_once_killed(child, "the pager to be killed", &marker);
     assert_eq!(output.status.code(), Some(1));
     assert!(stderr_of(&output).contains("--exec command failed (exit status: 3)"));
+}
+
+/// Runs `producer | tspin | reader` where the reader quits at once, and returns
+/// tspin's exit code. A `closed` file appears once the reader is gone.
+///
+/// The shell makes the pipes: one made by this process can leak into a child
+/// that another test is spawning, which then keeps it open.
+#[cfg(unix)]
+fn exit_code_with_closed_stdout(producer: &str, args: &[&str]) -> String {
+    let dir = tempfile::tempdir().unwrap();
+    let exit_code = dir.path().join("exit-code");
+    let read_exit_code = || std::fs::read_to_string(&exit_code).unwrap_or_default();
+
+    let pipeline = format!(r#"{producer} | {{ "$0" "$@"; echo $? > exit-code; }} | {{ exec 0<&-; touch closed; }}"#);
+    let mut shell = std::process::Command::new("sh")
+        .args(["-c", &pipeline, env!("CARGO_BIN_EXE_tspin")])
+        .args(args)
+        .current_dir(dir.path())
+        .env("XDG_CONFIG_HOME", EMPTY_CONFIG_DIR.path())
+        .env_remove("TAILSPIN_PAGER")
+        .env_remove("TAILSPIN_EXTRAS")
+        .env_remove("TAILSPIN_THEME")
+        .spawn()
+        .unwrap();
+
+    wait_until("tspin to exit", || read_exit_code().ends_with('\n'));
+    let code = read_exit_code().trim().to_string();
+
+    // Removing `closed` lets the producer stop
+    drop(dir);
+    shell.wait().unwrap();
+    code
+}
+
+#[cfg(unix)]
+#[test]
+fn closed_stdout_ends_tspin_while_stdin_stays_open() {
+    let producer = "{ until [ -e closed ]; do sleep 0.05; done; echo 200; while [ -e closed ]; do sleep 0.05; done; }";
+
+    assert_eq!(exit_code_with_closed_stdout(producer, &[]), "0");
+}
+
+#[cfg(unix)]
+#[test]
+fn closed_stdout_kills_the_exec_child() {
+    let nap = format!("33.{:04}", std::process::id() % 10_000);
+    let exec = format!("until [ -e closed ]; do sleep 0.05; done; echo 200; exec sleep {nap}");
+
+    assert_eq!(exit_code_with_closed_stdout(":", &["-p", "--exec", &exec]), "0");
+
+    let marker = format!("sleep {nap}");
+    wait_until("the exec child to be killed", || !process_matching(&marker));
 }
 
 #[cfg(unix)]

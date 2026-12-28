@@ -5,6 +5,8 @@ use crate::io::writer::stdout::StdoutWriter;
 use crate::io::writer::temp_file::TempFile;
 use anyhow::Result;
 
+const WRITE_BUFFER_CAPACITY: usize = 256 * 1024;
+
 pub enum Writer {
     TempFile(TempFile),
     Stdout(StdoutWriter),

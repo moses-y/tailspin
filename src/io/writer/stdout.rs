@@ -1,8 +1,7 @@
+use crate::io::writer::WRITE_BUFFER_CAPACITY;
 use anyhow::Result;
 use std::io::{self, BufWriter, Write as _};
 use thiserror::Error;
-
-const WRITE_BUFFER_CAPACITY: usize = 256 * 1024;
 
 #[derive(Debug, Error)]
 #[error("broken pipe")]

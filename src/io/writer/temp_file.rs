@@ -1,3 +1,4 @@
+use crate::io::writer::WRITE_BUFFER_CAPACITY;
 use anyhow::{Context, Result};
 use std::fs::File;
 use std::io::{BufWriter, Write};
@@ -7,8 +8,10 @@ pub struct TempFile {
 }
 
 impl TempFile {
-    pub const fn new(writer: BufWriter<File>) -> Self {
-        TempFile { writer }
+    pub fn new(file: File) -> Self {
+        Self {
+            writer: BufWriter::with_capacity(WRITE_BUFFER_CAPACITY, file),
+        }
     }
 
     pub fn write_batch<'a>(&mut self, lines: impl Iterator<Item = &'a str>) -> Result<()> {

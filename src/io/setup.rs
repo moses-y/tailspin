@@ -10,7 +10,6 @@ use crate::io::writer::stdout::StdoutWriter;
 use crate::io::writer::temp_file::TempFile;
 use anyhow::{Context, Result};
 use std::fs::File;
-use std::io::BufWriter;
 use tempfile::TempPath;
 
 pub struct IoSetup {
@@ -47,14 +46,14 @@ fn get_writer_and_presenter(output: Target) -> Result<(Writer, Presenter)> {
         Target::Stdout => return Ok((Writer::Stdout(StdoutWriter::new()), Presenter::Stdout)),
     };
 
-    let (path, buf_writer) = create_temp_file()?;
-    let writer = Writer::TempFile(TempFile::new(buf_writer));
+    let (path, file) = create_temp_file()?;
+    let writer = Writer::TempFile(TempFile::new(file));
     let pager = Pager::new(path, pager_opts);
 
     Ok((writer, Presenter::Pager(pager)))
 }
 
-fn create_temp_file() -> Result<(TempPath, BufWriter<File>)> {
+fn create_temp_file() -> Result<(TempPath, File)> {
     let temp_file = tempfile::Builder::new()
         .prefix("tailspin.")
         .tempfile()
@@ -62,5 +61,5 @@ fn create_temp_file() -> Result<(TempPath, BufWriter<File>)> {
 
     let (file, path) = temp_file.into_parts();
 
-    Ok((path, BufWriter::new(file)))
+    Ok((path, file))
 }
