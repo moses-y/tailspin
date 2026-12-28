@@ -16,6 +16,10 @@ number = { fg = "blue", italic = true }
 letter = { fg = "magenta", italic = true }
 separator = { fg = "red" }
 
+[hashes]
+number = { fg = "blue", italic = true }
+letter = { fg = "magenta", italic = true }
+
 [quotes]
 quote_token = '"'
 style = { fg = "yellow" }

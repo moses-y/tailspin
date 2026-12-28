@@ -56,7 +56,7 @@ _tspin() {
                     return 0
                     ;;
                 --extras)
-                    COMPREPLY=($(compgen -W "ipv6 jvm-stack-trace" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "ipv6 jvm-stack-trace hashes" -- "${cur}"))
                     return 0
                     ;;
                 --pager)

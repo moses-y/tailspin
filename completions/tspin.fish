@@ -33,8 +33,9 @@ ipv4\t''
 processes\t''
 json\t''
 keywords\t''"
-complete -c tspin -l extras -d 'Enable extra highlighters (e.g., --extras ipv6) [possible values: ipv6, jvm-stack-trace] [env: TAILSPIN_EXTRAS=]' -r -f -a "ipv6\t''
-jvm-stack-trace\t''"
+complete -c tspin -l extras -d 'Enable extra highlighters (e.g., --extras ipv6) [possible values: ipv6, jvm-stack-trace, hashes] [env: TAILSPIN_EXTRAS=]' -r -f -a "ipv6\t''
+jvm-stack-trace\t''
+hashes\t''"
 complete -c tspin -l pager -d 'Override the default pager command used by tspin. (e.g. `--pager="ov -f [FILE]"`) [env: TAILSPIN_PAGER=]' -r
 complete -c tspin -l completions -d 'Print shell completions to stdout [possible values: bash, elvish, fish, powershell, zsh]' -r -f -a "bash\t''
 elvish\t''

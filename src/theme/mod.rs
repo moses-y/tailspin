@@ -12,6 +12,7 @@ pub struct Theme {
     pub regexes: Vec<RegexConfig>,
     pub numbers: NumberConfig,
     pub uuids: UuidConfig,
+    pub hashes: HashConfig,
     pub quotes: QuoteConfig,
     pub ipv4: IpV4Config,
     pub ipv6: IpV6Config,

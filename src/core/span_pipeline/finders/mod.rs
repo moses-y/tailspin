@@ -11,6 +11,7 @@ use ::regex::{Regex, RegexBuilder};
 pub(crate) mod date_dash;
 pub(crate) mod date_time;
 pub(crate) mod email;
+pub(crate) mod hash;
 pub(crate) mod ip_v4;
 pub(crate) mod ip_v6;
 pub(crate) mod json;

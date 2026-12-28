@@ -30,6 +30,7 @@ fn full_highlighter(keyword_style: Style) -> Highlighter {
         .with_unix_path_highlighter(UnixPathConfig::default())
         .with_key_value_highlighter(KeyValueConfig::default())
         .with_uuid_highlighter(UuidConfig::default())
+        .with_hash_highlighter(HashConfig::default())
         .with_pointer_highlighter(PointerConfig::default())
         .with_unix_process_highlighter(UnixProcessConfig::default())
         .with_duration_highlighter(DurationConfig::default())
@@ -75,6 +76,7 @@ const FRAGMENTS: &[&str] = &[
     "512MB",
     "1.5 GiB",
     "550e8400-e29b-41d4-a716-446655440000",
+    "da39a3ee5e6b4b0d3255bfef95601890afd80709",
     "0xdeadbeef",
     "0xd7b3b2f446e2c21b",
     "192.168.0.1/24",

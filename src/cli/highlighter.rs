@@ -18,6 +18,7 @@ pub(crate) fn build_highlighter(
         regexes,
         numbers,
         uuids,
+        hashes,
         quotes,
         ipv4,
         ipv6,
@@ -70,6 +71,9 @@ pub(crate) fn build_highlighter(
     }
     if base.contains(Base::Uuids) {
         b = b.with_uuid_highlighter(uuids);
+    }
+    if extras.contains(&Extra::Hashes) {
+        b = b.with_hash_highlighter(hashes);
     }
     if base.contains(Base::Pointers) {
         b = b.with_pointer_highlighter(pointers);

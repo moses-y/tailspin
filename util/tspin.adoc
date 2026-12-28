@@ -75,7 +75,7 @@ Possible groups: numbers, urls, emails, pointers, dates, durations, sizes, paths
 _--extras=[EXTRA]_::
 Enable extra highlighters.
 Comma separated list of extras.
-Possible values: ipv6, jvm-stack-trace.
+Possible values: ipv6, jvm-stack-trace, hashes.
 Can also be set via the _TAILSPIN_EXTRAS_ environment variable.
 
 _--pager_ *COMMAND*::

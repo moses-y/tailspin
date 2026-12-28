@@ -44,7 +44,7 @@ fn file_input_highlights_with_default_theme() {
 #[test]
 fn file_input_highlights_with_all_extras() {
     let output = tspin()
-        .args(["-p", "--extras", "ipv6,jvm-stack-trace", FIXTURE])
+        .args(["-p", "--extras", "ipv6,jvm-stack-trace,hashes", FIXTURE])
         .output()
         .unwrap();
 

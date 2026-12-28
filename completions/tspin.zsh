@@ -24,7 +24,7 @@ _tspin() {
 '*--highlight=[Highlights in the form color\:word1,word2 \[possible colors\: black, red, green, yellow, blue, magenta, cyan, white, bright_black, bright_red, bright_green, bright_yellow, bright_blue, bright_magenta, bright_cyan, bright_white\]]:COLOR:WORDS:_default' \
 '*--enable=[Enable only the specified highlighters (disables the rest) \[possible values\: numbers, urls, emails, pointers, dates, durations, sizes, paths, quotes, key-value-pairs, uuids, ipv4, processes, json, keywords\]]:ENABLED:(numbers urls emails pointers dates durations sizes paths quotes key-value-pairs uuids ipv4 processes json keywords)' \
 '*--disable=[Disable the specified highlighters (keeps the rest) \[possible values\: numbers, urls, emails, pointers, dates, durations, sizes, paths, quotes, key-value-pairs, uuids, ipv4, processes, json, keywords\]]:DISABLED:(numbers urls emails pointers dates durations sizes paths quotes key-value-pairs uuids ipv4 processes json keywords)' \
-'*--extras=[Enable extra highlighters (e.g., --extras ipv6) \[possible values\: ipv6, jvm-stack-trace\] \[env\: TAILSPIN_EXTRAS=\]]:EXTRAS:(ipv6 jvm-stack-trace)' \
+'*--extras=[Enable extra highlighters (e.g., --extras ipv6) \[possible values\: ipv6, jvm-stack-trace, hashes\] \[env\: TAILSPIN_EXTRAS=\]]:EXTRAS:(ipv6 jvm-stack-trace hashes)' \
 '--pager=[Override the default pager command used by tspin. (e.g. \`--pager="ov -f \[FILE\]"\`) \[env\: TAILSPIN_PAGER=\]]:COMMAND:_default' \
 '--completions=[Print shell completions to stdout \[possible values\: bash, elvish, fish, powershell, zsh\]]:SHELL:(bash elvish fish powershell zsh)' \
 '-f[Follow the contents of a file]' \

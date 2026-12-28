@@ -11,3 +11,4 @@ java.io.IOException: pipe closed
         at com.example.EmailService.send(EmailService.kt:171)
 {"level": "info", "retries": 3, "ok": true}
 heap 512MB used, 1.5 GiB free
+checked out da39a3ee5e6b4b0d3255bfef95601890afd80709

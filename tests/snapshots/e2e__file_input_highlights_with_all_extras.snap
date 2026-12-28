@@ -15,3 +15,4 @@ peer ␛[3;34m2001␛[0m␛[31m:␛[0m␛[3;35mdb␛[0m␛[3;34m8␛[0m␛[31m::
         ␛[2;31mat com.example.EmailService.send(␛[0m␛[33mEmailService.kt␛[0m␛[2;31m:␛[0m␛[36m171␛[0m␛[2;31m)␛[0m
 ␛[2m{"level":␛[0m ␛[2m"␛[0m␛[33minfo␛[0m␛[2m",␛[0m ␛[2m"retries":␛[0m ␛[36m3␛[0m␛[2m,␛[0m ␛[2m"ok":␛[0m ␛[3;32mtrue␛[0m␛[2m}␛[0m
 heap ␛[34m512␛[0m␛[3;35mMB␛[0m used, ␛[34m1␛[0m␛[35m.␛[0m␛[34m5␛[0m ␛[3;35mGiB␛[0m free
+checked out ␛[3;35mda␛[0m␛[3;34m39␛[0m␛[3;35ma␛[0m␛[3;34m3␛[0m␛[3;35mee␛[0m␛[3;34m5␛[0m␛[3;35me␛[0m␛[3;34m6␛[0m␛[3;35mb␛[0m␛[3;34m4␛[0m␛[3;35mb␛[0m␛[3;34m0␛[0m␛[3;35md␛[0m␛[3;34m3255␛[0m␛[3;35mbfef␛[0m␛[3;34m95601890␛[0m␛[3;35mafd␛[0m␛[3;34m80709␛[0m

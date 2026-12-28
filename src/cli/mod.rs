@@ -163,6 +163,7 @@ fn parse_color(s: &str) -> Result<Color, String> {
 pub enum Extra {
     Ipv6,
     JvmStackTrace,
+    Hashes,
 }
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, ValueEnum, Hash)]

@@ -21,6 +21,16 @@ pub struct UuidConfig {
     pub separator: Style,
 }
 
+/// Configuration for highlighting hashes: 32, 40 or 64 hex characters.
+#[derive(Debug, Clone, Copy, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct HashConfig {
+    /// Style applied to numeric characters.
+    pub number: Style,
+    /// Style applied to alphabetic characters.
+    pub letter: Style,
+}
+
 /// Configuration for highlighting durations (e.g. `150ms`, `2.5s`).
 #[derive(Debug, Clone, Copy, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
@@ -298,6 +308,15 @@ impl Default for UuidConfig {
             number: Style::new().fg(Color::Blue).italic(),
             letter: Style::new().fg(Color::Magenta).italic(),
             separator: Style::new().fg(Color::Red),
+        }
+    }
+}
+
+impl Default for HashConfig {
+    fn default() -> Self {
+        HashConfig {
+            number: Style::new().fg(Color::Blue).italic(),
+            letter: Style::new().fg(Color::Magenta).italic(),
         }
     }
 }

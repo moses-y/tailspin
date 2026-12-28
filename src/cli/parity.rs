@@ -38,6 +38,7 @@ fn extra_exemplar(extra: Extra) -> &'static str {
     match extra {
         Extra::Ipv6 => "peer 2001:db8::ff00:42:8329",
         Extra::JvmStackTrace => "        at com.example.EmailService.send(EmailService.kt:171)",
+        Extra::Hashes => "commit da39a3ee5e6b4b0d3255bfef95601890afd80709",
     }
 }
 

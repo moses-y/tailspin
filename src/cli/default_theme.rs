@@ -17,6 +17,7 @@ pub fn default_theme_toml() -> String {
         regexes: _,
         numbers,
         uuids,
+        hashes,
         quotes,
         ipv4,
         ipv6,
@@ -49,6 +50,7 @@ pub fn default_theme_toml() -> String {
 
     push_config(&mut out, "numbers", &numbers);
     push_config(&mut out, "uuids", &uuids);
+    push_config(&mut out, "hashes", &hashes);
     push_quotes(&mut out, quotes);
     push_config(&mut out, "ipv4", &ipv4);
     push_config(&mut out, "ipv6", &ipv6);

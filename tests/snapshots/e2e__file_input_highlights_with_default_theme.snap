@@ -15,3 +15,4 @@ java.io.IOException: pipe closed
         at com.example.EmailService.send(EmailService.kt:␛[36m171␛[0m)
 ␛[2m{"level":␛[0m ␛[2m"␛[0m␛[33minfo␛[0m␛[2m",␛[0m ␛[2m"retries":␛[0m ␛[36m3␛[0m␛[2m,␛[0m ␛[2m"ok":␛[0m ␛[3;32mtrue␛[0m␛[2m}␛[0m
 heap ␛[34m512␛[0m␛[3;35mMB␛[0m used, ␛[34m1␛[0m␛[35m.␛[0m␛[34m5␛[0m ␛[3;35mGiB␛[0m free
+checked out da39a3ee5e6b4b0d3255bfef95601890afd80709

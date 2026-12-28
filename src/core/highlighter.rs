@@ -3,6 +3,7 @@ use crate::core::span_pipeline::Pipeline;
 use crate::core::span_pipeline::finders::date_dash::DateDashFinder;
 use crate::core::span_pipeline::finders::date_time::DateTimeFinder;
 use crate::core::span_pipeline::finders::email::EmailFinder;
+use crate::core::span_pipeline::finders::hash::HashFinder;
 use crate::core::span_pipeline::finders::ip_v4::IpV4Finder;
 use crate::core::span_pipeline::finders::ip_v6::IpV6Finder;
 use crate::core::span_pipeline::finders::json::JsonFinder;
@@ -139,6 +140,13 @@ impl HighlighterBuilder {
     /// Adds a highlighter for UUIDs.
     pub fn with_uuid_highlighter(mut self, config: UuidConfig) -> Self {
         let finder = UuidFinder::new(config, &mut self.palette);
+        self.add_finder(finder);
+        self
+    }
+
+    /// Adds a highlighter for hashes.
+    pub fn with_hash_highlighter(mut self, config: HashConfig) -> Self {
+        let finder = HashFinder::new(config, &mut self.palette);
         self.add_finder(finder);
         self
     }

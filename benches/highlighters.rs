@@ -84,6 +84,23 @@ fn bench_individual_highlighters(c: &mut Criterion) {
         b.iter(|| h.apply(black_box(LOG_LINE)));
     });
 
+    group.bench_function("hash", |b| {
+        let h = Highlighter::builder()
+            .with_hash_highlighter(HashConfig::default())
+            .build()
+            .unwrap();
+        b.iter(|| h.apply(black_box(LOG_LINE)));
+    });
+
+    group.bench_function("hash_match", |b| {
+        let h = Highlighter::builder()
+            .with_hash_highlighter(HashConfig::default())
+            .build()
+            .unwrap();
+        let hash_input = "checked out da39a3ee5e6b4b0d3255bfef95601890afd80709 from origin";
+        b.iter(|| h.apply(black_box(hash_input)));
+    });
+
     group.bench_function("uuid", |b| {
         let h = Highlighter::builder()
             .with_uuid_highlighter(UuidConfig::default())

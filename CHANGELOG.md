@@ -6,6 +6,7 @@
 
 - Highlight `FATAL` and `CRITICAL` by default
 - Added `sizes` highlighter for byte sizes, like `512MB` and `1.5 GiB`
+- Added `--extras hashes` for hashes of 32, 40 or 64 hex characters
 - Highlight durations in `µs`
 - Highlight URLs with any scheme, like `postgres://` and `s3://`
 - Added `scheme` to the `[urls]` theme table for schemes other than `http` and `https`
@@ -25,6 +26,7 @@
 
 - `UrlConfig` has a new `scheme` field
 - Added `SizeConfig` and `HighlighterBuilder::with_size_highlighter`
+- Added `HashConfig` and `HighlighterBuilder::with_hash_highlighter`
 
 ## 7.0.0
 

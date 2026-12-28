@@ -65,6 +65,14 @@ fn bench_no_match(c: &mut Criterion) {
         b.iter(|| h.apply(black_box(LOG_LINE)));
     });
 
+    group.bench_function("hash", |b| {
+        let h = Highlighter::builder()
+            .with_hash_highlighter(HashConfig::default())
+            .build()
+            .unwrap();
+        b.iter(|| h.apply(black_box(LOG_LINE)));
+    });
+
     group.bench_function("uuid", |b| {
         let h = Highlighter::builder()
             .with_uuid_highlighter(UuidConfig::default())
