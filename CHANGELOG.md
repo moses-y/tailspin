@@ -35,6 +35,7 @@
 - `UrlConfig` has a new `scheme` field
 - Added `SizeConfig` and `HighlighterBuilder::with_size_highlighter`
 - Added `HashConfig` and `HighlighterBuilder::with_hash_highlighter`
+- Building a highlighter with a non-ASCII `quote_token` now returns an error
 
 ## 7.0.0
 

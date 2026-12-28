@@ -48,6 +48,10 @@ pub enum Error {
     /// A keyword set could not be compiled into a keyword searcher.
     #[error("Pattern error: {0}")]
     Pattern(#[from] aho_corasick::BuildError),
+
+    /// A quote token is not an ASCII character.
+    #[error("Quote token must be an ASCII character, got byte {0:#x}")]
+    QuoteToken(u8),
 }
 
 impl Highlighter {
@@ -246,8 +250,12 @@ impl HighlighterBuilder {
 
     /// Adds a highlighter for quoted text.
     pub fn with_quote_highlighter(mut self, config: QuoteConfig) -> Self {
-        let finder = QuoteFinder::new(config, &mut self.palette);
-        self.add_finder(finder);
+        let finder = if config.quote_token.is_ascii() {
+            Ok(QuoteFinder::new(config, &mut self.palette))
+        } else {
+            Err(Error::QuoteToken(config.quote_token))
+        };
+        self.try_add_finder(finder);
         self
     }
 
@@ -395,6 +403,18 @@ mod tests {
             .build();
 
         assert!(matches!(result, Err(Error::Regex(_))));
+    }
+
+    #[test]
+    fn non_ascii_quote_token_fails_build() {
+        let result = Highlighter::builder()
+            .with_quote_highlighter(QuoteConfig {
+                quote_token: 0xC3,
+                ..QuoteConfig::default()
+            })
+            .build();
+
+        assert!(matches!(result, Err(Error::QuoteToken(0xC3))));
     }
 
     fn kw(words: &[&str], style: Style) -> KeywordConfig {

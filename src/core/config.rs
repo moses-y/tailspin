@@ -194,7 +194,7 @@ pub struct JsonConfig {
 #[serde(default, deny_unknown_fields)]
 pub struct QuoteConfig {
     /// ASCII byte used as quote delimiter. Serialized as a one-character
-    /// string; non-ASCII characters are rejected at parse time.
+    /// string; non-ASCII characters are rejected when parsing and building.
     #[serde(with = "ascii_char")]
     pub quote_token: u8,
     /// Style applied to quoted text.
